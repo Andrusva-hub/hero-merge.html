@@ -679,19 +679,20 @@
 
     // Héroes con iniciales, nombre corto y color distintivo
     const HEROES = [
-      { initial: 'SP', name: 'Spider-Man',   short: 'Spider',  color: '#e11d48', bg: 'linear-gradient(145deg, #fb7185, #e11d48)' },
-      { initial: 'CA', name: 'Cap. América', short: 'Cap',     color: '#2563eb', bg: 'linear-gradient(145deg, #60a5fa, #1d4ed8)' },
-      { initial: 'TH', name: 'Thor',         short: 'Thor',    color: '#0ea5e9', bg: 'linear-gradient(145deg, #38bdf8, #0284c7)' },
-      { initial: 'HK', name: 'Hulk',         short: 'Hulk',    color: '#16a34a', bg: 'linear-gradient(145deg, #4ade80, #15803d)' },
-      { initial: 'IM', name: 'Iron Man',     short: 'Iron',    color: '#d97706', bg: 'linear-gradient(145deg, #fbbf24, #b45309)' },
-      { initial: 'BP', name: 'Black Panther',short: 'Panther', color: '#7c3aed', bg: 'linear-gradient(145deg, #a78bfa, #5b21b6)' },
-      { initial: 'DS', name: 'Dr. Strange',  short: 'Strange', color: '#9333ea', bg: 'linear-gradient(145deg, #c084fc, #7e22ce)' },
-      { initial: 'SW', name: 'Scarlet Witch',short: 'Witch',   color: '#db2777', bg: 'linear-gradient(145deg, #f472b6, #be185d)' },
-      { initial: 'VS', name: 'Vision',       short: 'Vision',  color: '#dc2626', bg: 'linear-gradient(145deg, #f87171, #b91c1c)' },
-      { initial: 'TH', name: 'Thanos',       short: 'Thanos',  color: '#7e22ce', bg: 'linear-gradient(145deg, #c084fc, #581c87)' },
-      { initial: 'CM', name: 'Cap. Marvel',  short: 'Marvel',  color: '#ca8a04', bg: 'linear-gradient(145deg, #facc15, #a16207)' },
-      { initial: 'AV', name: '¡AVENGERS!',   short: 'Avengers',color: '#f59e0b', bg: 'linear-gradient(145deg, #fbbf24, #d97706)' }
-    ];
+      const HEROES = [
+  { initial: 'SP', name: 'Spider-Man', short: 'Spider', color: '#e11d48', bg: 'linear-gradient(145deg, #fb7185, #e11d48)', img: 'imagenes/spiderman.png' },
+  { initial: 'CA', name: 'Cap. América', short: 'Cap', color: '#2563eb', bg: 'linear-gradient(145deg, #60a5fa, #1d4ed8)', img: 'imagenes/capitan america.png' },
+  { initial: 'TH', name: 'Thor', short: 'Thor', color: '#0ea5e9', bg: 'linear-gradient(145deg, #38bdf8, #0284c7)', img: 'imagenes/thor.png' },
+  { initial: 'HK', name: 'Hulk', short: 'Hulk', color: '#16a34a', bg: 'linear-gradient(145deg, #4ade80, #15803d)', img: 'imagenes/hulk.png' },
+  { initial: 'IM', name: 'Iron Man', short: 'Iron', color: '#d97706', bg: 'linear-gradient(145deg, #fbbf24, #b45309)', img: 'imagenes/ironman.png' },
+  { initial: 'BP', name: 'Black Panther', short: 'Panther', color: '#7c3aed', bg: 'linear-gradient(145deg, #a78bfa, #5b21b6)', img: 'imagenes/pantera negra.png' },
+  { initial: 'DS', name: 'Dr. Strange', short: 'Strange', color: '#9333ea', bg: 'linear-gradient(145deg, #c084fc, #7e22ce)', img: 'imagenes/doctorstrange.png' },
+  { initial: 'SW', name: 'Scarlet Witch', short: 'Witch', color: '#db2777', bg: 'linear-gradient(145deg, #f472b6, #be185d)', img: 'imagenes/scarletwitch.png' },
+  { initial: 'VS', name: 'Vision', short: 'Vision', color: '#dc2626', bg: 'linear-gradient(145deg, #f87171, #b91c1c)', img: 'imagenes/vision.png' },
+  { initial: 'TN', name: 'Thanos', short: 'Thanos', color: '#7e22ce', bg: 'linear-gradient(145deg, #c084fc, #581c87)', img: 'imagenes/thanos.png' },
+  { initial: 'CM', name: 'Cap. Marvel', short: 'Marvel', color: '#ca8a04', bg: 'linear-gradient(145deg, #facc15, #a16207)', img: 'imagenes/thanos.png' },
+  { initial: 'AV', name: '¡AVENGERS!', short: 'Avengers', color: '#f59e0b', bg: 'linear-gradient(145deg, #fbbf24, #d97706)', img: 'imagenes/thanos.png' }
+];
 
     // Fix duplicate initial for Thanos
     HEROES[9].initial = 'TN';
