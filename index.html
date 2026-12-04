@@ -1148,7 +1148,7 @@ const HEROES = [
     }
 
     function showToast(msg, warning, hero) {
-      toastEl.textContent = msg;
+          toastEl.innerHTML = msg;
       toastEl.className = 'toast show' + (warning ? ' warning' : '') + (hero ? ' hero' : '');
       setTimeout(function() { toastEl.classList.remove('show'); }, 1800);
     }
