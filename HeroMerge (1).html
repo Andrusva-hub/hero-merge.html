@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hero Merge – Superhéroes</title>
+  <style>
+    :root {
+      --bg: #0c1222;
+      --panel: #151d33;
+      --accent: #3b82f6;
+      --gold: #fbbf24;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --board-bg: #0f172a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 16px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, #151d33 0%, transparent 100%);
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ef4444, #3b82f6, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--panel);
+      padding: 4px 9px;
+      border-radius: 20px;
+      border: 1px solid #1e293b;
+    }
+
+    .stat span { color: var(--gold); }
+
+    .objective-bar {
+      width: 100%;
+      max-width: 480px;
+      padding: 6px 16px;
+    }
+
+    .objective {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #1e293b;
+      font-size: 0.86rem;
+      gap: 8px;
+    }
+
+    .objective-progress {
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .level-badge {
+      background: linear-gradient(135deg, #ef4444, #3b82f6);
+      color: white;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .moves-bar {
+      width: 100%;
+      max-width: 480px;
+      padding: 0 16px 6px;
+    }
+
+    .moves-track {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .moves-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #fbbf24, #ef4444);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .moves-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    .board-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 480px;
+      padding: 6px 12px;
+      position: relative;
+    }
+
+    #board {
+      display: grid;
+      gap: 5px;
+      background: var(--board-bg);
+      padding: 9px;
+      border-radius: 18px;
+      border: 2px solid #1e293b;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+      touch-action: none;
+    }
+
+    .cell {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      border: 2px solid transparent;
+    }
+
+    .cell.filled {
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .cell.selected {
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45), 0 4px 12px rgba(0,0,0,0.4);
+      transform: scale(1.08);
+      z-index: 10;
+    }
+
+    .cell.valid-target {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.55);
+      animation: pulse 0.75s ease infinite;
+    }
+
+    .cell.adjacent-hint {
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    .cell.merging {
+      animation: heroTransform 0.55s ease forwards;
+      z-index: 20;
+    }
+
+    .cell.obstacle {
+      background: #3f2e2e !important;
+      border-color: #7f1d1d !important;
+      cursor: default;
+    }
+
+    /* Icono del héroe */
+    .hero-icon {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-icon .initial {
+      font-size: 1.25rem;
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-icon .hero-name {
+      font-size: 0.48rem;
+      opacity: 0.95;
+      margin-top: 1px;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .hero-icon .lvl {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.55rem;
+      background: rgba(0,0,0,0.35);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .obstacle-icon {
+      font-size: 1.4rem;
+    }
+
+    @keyframes heroTransform {
+      0%   { transform: scale(1) rotate(0deg); filter: brightness(1); }
+      25%  { transform: scale(1.35) rotate(8deg); filter: brightness(1.8); }
+      50%  { transform: scale(0.85) rotate(-8deg); filter: brightness(2.2) drop-shadow(0 0 12px #fbbf24); }
+      75%  { transform: scale(1.2) rotate(4deg); filter: brightness(1.5); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .transform-flash {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: radial-gradient(circle, rgba(251,191,36,0.45) 0%, transparent 70%);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+    }
+
+    .transform-flash.show {
+      animation: flashAnim 0.5s ease forwards;
+    }
+
+    @keyframes flashAnim {
+      0% { opacity: 0; transform: scale(0.5); }
+      40% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(1.4); }
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 480px;
+      padding: 8px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .boosts {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .boost-btn {
+      background: var(--panel);
+      border: 1px solid #1e293b;
+      color: var(--text);
+      width: 62px;
+      height: 62px;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .boost-btn:active { transform: scale(0.92); }
+    .boost-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .boost-btn .count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--accent);
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 800;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .boost-btn .label {
+      font-size: 0.58rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 13px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #1e293b;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 26px 22px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid #1e293b;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+      transform: scale(0.9);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-overlay.active .modal { transform: scale(1); }
+
+    .modal h2 { font-size: 1.45rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; line-height: 1.45; }
+    .modal .reward { font-size: 1.8rem; margin: 10px 0; }
+
+    .hero-preview-box {
+      width: 80px;
+      height: 80px;
+      margin: 10px auto;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+
+    .hero-preview-box .initial { font-size: 1.8rem; }
+    .hero-preview-box .hero-name { font-size: 0.65rem; margin-top: 2px; }
+
+    .modal-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #2563eb;
+      color: white;
+      padding: 9px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 200;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warning { background: #b45309; }
+
+    .toast.hero {
+      background: linear-gradient(135deg, #ef4444, #3b82f6);
+      font-size: 0.95rem;
+      padding: 12px 22px;
+    }
+
+    .transform-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid #fbbf24;
+      border-radius: 20px;
+      padding: 18px 24px;
+      text-align: center;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 40px rgba(251, 191, 36, 0.4);
+    }
+
+    .transform-popup.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .transform-popup .from-to {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0;
+    }
+
+    .transform-popup .mini-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .transform-popup .mini-icon span { font-size: 0.45rem; }
+
+    .transform-popup .arrow {
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+
+    .transform-popup .name {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    /* Legend */
+    .legend {
+      width: 100%;
+      max-width: 480px;
+      padding: 0 16px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.6rem;
+      color: var(--muted);
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 400px) {
+      .cell { width: 48px; height: 48px; }
+      .hero-icon .initial { font-size: 1.05rem; }
+      .hero-icon .hero-name { font-size: 0.42rem; }
+      #board { gap: 4px; padding: 7px; }
+    }
+
+    @media (min-width: 420px) {
+      .cell { width: 62px; height: 62px; }
+      .hero-icon .initial { font-size: 1.4rem; }
+      .hero-icon .hero-name { font-size: 0.52rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">⚡ Hero Merge</div>
+    <div class="stats">
+      <div class="stat">❤️ <span id="lives">5</span></div>
+      <div class="stat">⭐ <span id="score">0</span></div>
+      <div class="stat">💰 <span id="coins">80</span></div>
+    </div>
+  </header>
+
+  <div class="objective-bar">
+    <div class="objective">
+      <div>
+        <span class="level-badge">Nivel <span id="levelNum">1</span></span>
+        &nbsp; <span id="goalText">Crea 1 Iron Man</span>
+      </div>
+      <div class="objective-progress">
+        <span id="goalCurrent">0</span>/<span id="goalTarget">1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="moves-bar">
+    <div class="moves-track">
+      <div class="moves-fill" id="movesFill" style="width:100%"></div>
+    </div>
+    <div class="moves-label"><span id="movesLeft">30</span> movimientos</div>
+  </div>
+
+  <div class="board-wrapper">
+    <div class="transform-flash" id="flash"></div>
+    <div id="board"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="controls">
+    <div class="boosts">
+      <button class="boost-btn" id="btnHammer" title="Eliminar un héroe">
+        💥
+        <span class="count" id="hammerCount">2</span>
+        <span class="label">Golpe</span>
+      </button>
+      <button class="boost-btn" id="btnShuffle" title="Mezclar tablero">
+        🌀
+        <span class="count" id="shuffleCount">1</span>
+        <span class="label">Mezclar</span>
+      </button>
+      <button class="boost-btn" id="btnMagnet" title="Fusionar dos héroes adyacentes">
+        ⚡
+        <span class="count" id="magnetCount">1</span>
+        <span class="label">Poder</span>
+      </button>
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="btnRestart">Reiniciar</button>
+      <button class="btn btn-primary" id="btnHint">Pista 💡</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="winModal">
+    <div class="modal">
+      <h2>¡Misión Cumplida! 🎉</h2>
+      <div class="hero-preview-box" id="winHeroBox">
+        <div class="initial" id="winInitial">IM</div>
+        <div class="hero-name" id="winName">Iron Man</div>
+      </div>
+      <p>¡Has creado el héroe objetivo!</p>
+      <div class="reward">⭐ <span id="winScore">0</span> pts</div>
+      <div class="reward" style="font-size:1.25rem">💰 +<span id="winCoins">30</span></div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btnNextLevel">Siguiente Misión →</button>
+        <button class="btn btn-secondary" id="btnReplay">Repetir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loseModal">
+    <div class="modal">
+      <h2 id="loseTitle">¡Sin movimientos! 😔</h2>
+      <p id="loseText">El tablero está bloqueado o te quedaste sin movimientos.</p>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btnWatchAd">🎬 Ver anuncio (+1 vida + boost)</button>
+        <button class="btn btn-secondary" id="btnLoseRestart">Reiniciar misión</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay active" id="startModal">
+    <div class="modal">
+      <h2>⚡ Hero Merge</h2>
+      <p>
+        Combina superhéroes <strong>adyacentes</strong> del mismo nivel para transformarlos en héroes más poderosos.<br><br>
+        <strong>SP</strong> → <strong>CA</strong> → <strong>TH</strong> → <strong>HK</strong> → <strong>IM</strong> ...
+      </p>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="btnStart">¡A luchar!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="transform-popup" id="transformPopup">
+    <div class="from-to">
+      <div class="mini-icon" id="fromIcon"><span></span></div>
+      <div class="arrow">→</div>
+      <div class="mini-icon" id="toIcon"><span></span></div>
+    </div>
+    <div class="name" id="transformName">¡Iron Man!</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const COLS = 6;
+    const ROWS = 6;
+    const MAX_LEVEL = 12;
+
+    // Héroes con iniciales, nombre corto y color distintivo
+    const HEROES = [
+      { initial: 'SP', name: 'Spider-Man',   short: 'Spider',  color: '#e11d48', bg: 'linear-gradient(145deg, #fb7185, #e11d48)' },
+      { initial: 'CA', name: 'Cap. América', short: 'Cap',     color: '#2563eb', bg: 'linear-gradient(145deg, #60a5fa, #1d4ed8)' },
+      { initial: 'TH', name: 'Thor',         short: 'Thor',    color: '#0ea5e9', bg: 'linear-gradient(145deg, #38bdf8, #0284c7)' },
+      { initial: 'HK', name: 'Hulk',         short: 'Hulk',    color: '#16a34a', bg: 'linear-gradient(145deg, #4ade80, #15803d)' },
+      { initial: 'IM', name: 'Iron Man',     short: 'Iron',    color: '#d97706', bg: 'linear-gradient(145deg, #fbbf24, #b45309)' },
+      { initial: 'BP', name: 'Black Panther',short: 'Panther', color: '#7c3aed', bg: 'linear-gradient(145deg, #a78bfa, #5b21b6)' },
+      { initial: 'DS', name: 'Dr. Strange',  short: 'Strange', color: '#9333ea', bg: 'linear-gradient(145deg, #c084fc, #7e22ce)' },
+      { initial: 'SW', name: 'Scarlet Witch',short: 'Witch',   color: '#db2777', bg: 'linear-gradient(145deg, #f472b6, #be185d)' },
+      { initial: 'VS', name: 'Vision',       short: 'Vision',  color: '#dc2626', bg: 'linear-gradient(145deg, #f87171, #b91c1c)' },
+      { initial: 'TH', name: 'Thanos',       short: 'Thanos',  color: '#7e22ce', bg: 'linear-gradient(145deg, #c084fc, #581c87)' },
+      { initial: 'CM', name: 'Cap. Marvel',  short: 'Marvel',  color: '#ca8a04', bg: 'linear-gradient(145deg, #facc15, #a16207)' },
+      { initial: 'AV', name: '¡AVENGERS!',   short: 'Avengers',color: '#f59e0b', bg: 'linear-gradient(145deg, #fbbf24, #d97706)' }
+    ];
+
+    // Fix duplicate initial for Thanos
+    HEROES[9].initial = 'TN';
+
+    let board = [];
+    let selected = null;
+    let score = 0;
+    let coins = 80;
+    let lives = 5;
+    let level = 1;
+    let goalLevel = 5;
+    let goalTarget = 1;
+    let goalCurrent = 0;
+    let movesLeft = 30;
+    let maxMoves = 30;
+    let hammerCount = 2;
+    let shuffleCount = 1;
+    let magnetCount = 1;
+    let hammerMode = false;
+    let isAnimating = false;
+    let gameOver = false;
+
+    const boardEl = document.getElementById('board');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const livesEl = document.getElementById('lives');
+    const levelNumEl = document.getElementById('levelNum');
+    const goalTextEl = document.getElementById('goalText');
+    const goalCurrentEl = document.getElementById('goalCurrent');
+    const goalTargetEl = document.getElementById('goalTarget');
+    const movesLeftEl = document.getElementById('movesLeft');
+    const movesFillEl = document.getElementById('movesFill');
+    const toastEl = document.getElementById('toast');
+    const flashEl = document.getElementById('flash');
+    const transformPopup = document.getElementById('transformPopup');
+
+    function isAdjacent(r1, c1, r2, c2) {
+      return (Math.abs(r1 - r2) + Math.abs(c1 - c2)) === 1;
+    }
+
+    function canMerge(r1, c1, r2, c2) {
+      if (r1 === r2 && c1 === c2) return false;
+      if (!isAdjacent(r1, c1, r2, c2)) return false;
+      const a = board[r1][c1];
+      const b = board[r2][c2];
+      if (!a || !b || a.obstacle || b.obstacle) return false;
+      return a.level === b.level && a.level < MAX_LEVEL;
+    }
+
+    function countEmpty() {
+      let n = 0;
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++)
+          if (!board[r][c]) n++;
+      return n;
+    }
+
+    function hasAnyMerge() {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (!board[r][c] || board[r][c].obstacle) continue;
+          if (c + 1 < COLS && canMerge(r, c, r, c + 1)) return true;
+          if (r + 1 < ROWS && canMerge(r, c, r + 1, c)) return true;
+        }
+      }
+      return false;
+    }
+
+    function getHero(lvl) {
+      return HEROES[Math.min(lvl - 1, HEROES.length - 1)];
+    }
+
+    function createHeroIcon(level) {
+      const hero = getHero(level);
+      const div = document.createElement('div');
+      div.className = 'hero-icon';
+      div.style.background = hero.bg;
+      div.innerHTML = '<div class="initial">' + hero.initial + '</div>' +
+                      '<div class="hero-name">' + hero.short + '</div>' +
+                      '<div class="lvl">' + level + '</div>';
+      return div;
+    }
+
+    function getLevelConfig(lvl) {
+      if (lvl === 1) return { goalLevel: 5, goalTarget: 1, moves: 32, obstacles: 0, startFill: 12 };
+      if (lvl === 2) return { goalLevel: 5, goalTarget: 2, moves: 30, obstacles: 0, startFill: 13 };
+      if (lvl === 3) return { goalLevel: 6, goalTarget: 1, moves: 28, obstacles: 1, startFill: 13 };
+      if (lvl === 4) return { goalLevel: 6, goalTarget: 2, moves: 28, obstacles: 1, startFill: 14 };
+      if (lvl === 5) return { goalLevel: 7, goalTarget: 1, moves: 26, obstacles: 2, startFill: 14 };
+      if (lvl <= 8)  return { goalLevel: 6 + Math.floor((lvl - 5) / 2), goalTarget: 2, moves: 26, obstacles: 2, startFill: 15 };
+      if (lvl <= 12) return { goalLevel: 7 + Math.floor((lvl - 9) / 2), goalTarget: 2, moves: 24, obstacles: 3, startFill: 15 };
+      return { goalLevel: Math.min(9 + Math.floor((lvl - 13) / 3), 11), goalTarget: 3, moves: 22, obstacles: 3, startFill: 16 };
+    }
+
+    function initBoard() {
+      const cfg = getLevelConfig(level);
+      goalLevel = cfg.goalLevel;
+      goalTarget = cfg.goalTarget;
+      movesLeft = cfg.moves;
+      maxMoves = cfg.moves;
+      goalCurrent = 0;
+      gameOver = false;
+      selected = null;
+      hammerMode = false;
+
+      board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+
+      let obstaclesPlaced = 0;
+      while (obstaclesPlaced < cfg.obstacles) {
+        const r = Math.floor(Math.random() * ROWS);
+        const c = Math.floor(Math.random() * COLS);
+        if (!board[r][c]) {
+          board[r][c] = { obstacle: true };
+          obstaclesPlaced++;
+        }
+      }
+
+      let placed = 0;
+      while (placed < cfg.startFill) {
+        const r = Math.floor(Math.random() * ROWS);
+        const c = Math.floor(Math.random() * COLS);
+        if (!board[r][c]) {
+          board[r][c] = { level: Math.random() < 0.78 ? 1 : 2 };
+          placed++;
+        }
+      }
+
+      updateGoalText();
+      buildLegend();
+      renderBoard();
+      updateUI();
+    }
+
+    function updateGoalText() {
+      const hero = getHero(goalLevel);
+      goalTextEl.textContent = goalTarget === 1
+        ? 'Crea 1 ' + hero.name
+        : 'Crea ' + goalTarget + ' ' + hero.name;
+    }
+
+    function buildLegend() {
+      const legend = document.getElementById('legend');
+      legend.innerHTML = '';
+      // Mostrar solo los primeros 6 + el objetivo actual
+      const toShow = [1, 2, 3, 4, 5, goalLevel].filter((v, i, a) => a.indexOf(v) === i).slice(0, 7);
+      toShow.forEach(function(lvl) {
+        const hero = getHero(lvl);
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = '<div class="legend-dot" style="background:' + hero.color + '"></div>' +
+                         hero.initial + ' ' + hero.short;
+        legend.appendChild(item);
+      });
+    }
+
+    function renderBoard() {
+      boardEl.style.gridTemplateColumns = 'repeat(' + COLS + ', 1fr)';
+      boardEl.innerHTML = '';
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          const item = board[r][c];
+
+          if (item && item.obstacle) {
+            cell.classList.add('obstacle');
+            cell.innerHTML = '<div class="obstacle-icon">🧱</div>';
+          } else if (item) {
+            cell.classList.add('filled');
+            cell.appendChild(createHeroIcon(item.level));
+            const hero = getHero(item.level);
+            cell.style.borderColor = hero.color;
+          }
+
+          if (selected && selected.r === r && selected.c === c) {
+            cell.classList.add('selected');
+          }
+
+          if (selected && item && !item.obstacle && canMerge(selected.r, selected.c, r, c)) {
+            cell.classList.add('valid-target');
+          }
+
+          if (selected && isAdjacent(selected.r, selected.c, r, c) && !item) {
+            cell.classList.add('adjacent-hint');
+          }
+
+          cell.addEventListener('click', function() { onCellClick(r, c); });
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function onCellClick(r, c) {
+      if (isAnimating || gameOver) return;
+
+      if (hammerMode) {
+        if (board[r][c] && !board[r][c].obstacle) {
+          board[r][c] = null;
+          hammerCount--;
+          hammerMode = false;
+          document.getElementById('btnHammer').style.borderColor = '';
+          showToast('¡Héroe eliminado! 💥');
+          updateUI();
+          renderBoard();
+          checkBoardState();
+        }
+        return;
+      }
+
+      const item = board[r][c];
+
+      if (!selected) {
+        if (item && !item.obstacle) {
+          selected = { r: r, c: c };
+          renderBoard();
+        }
+        return;
+      }
+
+      if (selected.r === r && selected.c === c) {
+        selected = null;
+        renderBoard();
+        return;
+      }
+
+      if (canMerge(selected.r, selected.c, r, c)) {
+        merge(selected.r, selected.c, r, c);
+        return;
+      }
+
+      if (!item && isAdjacent(selected.r, selected.c, r, c)) {
+        board[r][c] = board[selected.r][selected.c];
+        board[selected.r][selected.c] = null;
+        selected = null;
+        useMove();
+        renderBoard();
+        if (Math.random() < 0.35) spawnNewHeroes(1);
+        checkBoardState();
+        return;
+      }
+
+      if (item && !item.obstacle) {
+        selected = { r: r, c: c };
+        renderBoard();
+      }
+    }
+
+    function merge(r1, c1, r2, c2) {
+      isAnimating = true;
+      const oldLevel = board[r1][c1].level;
+      const newLevel = oldLevel + 1;
+
+      const cells = boardEl.querySelectorAll('.cell');
+      const idx2 = r2 * COLS + c2;
+      cells[idx2].classList.add('merging');
+
+      flashEl.classList.add('show');
+      setTimeout(function() { flashEl.classList.remove('show'); }, 500);
+
+      if (newLevel >= 4) {
+        showTransformPopup(oldLevel, newLevel);
+      }
+
+      setTimeout(function() {
+        board[r2][c2] = { level: newLevel };
+        board[r1][c1] = null;
+        selected = null;
+
+        score += newLevel * 12;
+        coins += Math.floor(newLevel * 1.2);
+
+        if (newLevel >= goalLevel) goalCurrent++;
+
+        useMove();
+        updateUI();
+        renderBoard();
+
+        spawnNewHeroes(1);
+        if (Math.random() < 0.45) spawnNewHeroes(1);
+
+        isAnimating = false;
+
+        if (newLevel >= 5) {
+          const h = getHero(newLevel);
+          showToast(h.initial + ' ¡' + h.name + '!', false, true);
+        }
+
+        if (goalCurrent >= goalTarget) {
+          setTimeout(showWin, 400);
+        } else {
+          checkBoardState();
+        }
+      }, 320);
+    }
+
+    function showTransformPopup(fromLvl, toLvl) {
+      const from = getHero(fromLvl);
+      const to = getHero(toLvl);
+
+      const fromIcon = document.getElementById('fromIcon');
+      fromIcon.style.background = from.bg;
+      fromIcon.innerHTML = from.initial + '<span>' + from.short + '</span>';
+
+      const toIcon = document.getElementById('toIcon');
+      toIcon.style.background = to.bg;
+      toIcon.innerHTML = to.initial + '<span>' + to.short + '</span>';
+
+      document.getElementById('transformName').textContent = '¡' + to.name + '!';
+      transformPopup.classList.add('show');
+      setTimeout(function() { transformPopup.classList.remove('show'); }, 950);
+    }
+
+    function useMove() {
+      movesLeft = Math.max(0, movesLeft - 1);
+      updateMovesBar();
+      if (movesLeft <= 0 && goalCurrent < goalTarget) {
+        setTimeout(function() {
+          document.getElementById('loseTitle').textContent = '¡Sin movimientos! 😔';
+          document.getElementById('loseText').textContent = 'Se te acabaron los movimientos.';
+          showLose();
+        }, 200);
+      } else if (movesLeft <= 5 && movesLeft > 0) {
+        showToast('¡Solo ' + movesLeft + ' movimientos!', true);
+      }
+    }
+
+    function updateMovesBar() {
+      movesLeftEl.textContent = movesLeft;
+      movesFillEl.style.width = ((movesLeft / maxMoves) * 100) + '%';
+    }
+
+    function spawnNewHeroes(count) {
+      const empty = [];
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++)
+          if (!board[r][c]) empty.push({ r: r, c: c });
+
+      for (let i = 0; i < count && empty.length; i++) {
+        const idx = Math.floor(Math.random() * empty.length);
+        const pos = empty.splice(idx, 1)[0];
+        board[pos.r][pos.c] = { level: Math.random() < 0.82 ? 1 : 2 };
+      }
+      renderBoard();
+    }
+
+    function checkBoardState() {
+      if (gameOver || goalCurrent >= goalTarget) return;
+      const empty = countEmpty();
+      const canMergeNow = hasAnyMerge();
+
+      if (empty === 0 && !canMergeNow) {
+        document.getElementById('loseTitle').textContent = '¡Tablero bloqueado! 😔';
+        document.getElementById('loseText').textContent = 'No quedan movimientos posibles.';
+        setTimeout(showLose, 300);
+      } else if (empty <= 2 && !canMergeNow) {
+        showToast('¡Tablero casi lleno!', true);
+      }
+    }
+
+    document.getElementById('btnHammer').addEventListener('click', function() {
+      if (hammerCount <= 0 || isAnimating || gameOver) return;
+      hammerMode = !hammerMode;
+      document.getElementById('btnHammer').style.borderColor = hammerMode ? 'var(--gold)' : '';
+      showToast(hammerMode ? 'Toca un héroe para eliminar' : 'Cancelado');
+    });
+
+    document.getElementById('btnShuffle').addEventListener('click', function() {
+      if (shuffleCount <= 0 || isAnimating || gameOver) return;
+      shuffleCount--;
+      updateUI();
+
+      const heroes = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (board[r][c] && !board[r][c].obstacle) {
+            heroes.push(board[r][c]);
+            board[r][c] = null;
+          }
+        }
+      }
+
+      for (let i = heroes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = heroes[i]; heroes[i] = heroes[j]; heroes[j] = tmp;
+      }
+
+      const emptySlots = [];
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++)
+          if (!board[r][c]) emptySlots.push({ r: r, c: c });
+
+      for (let i = emptySlots.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = emptySlots[i]; emptySlots[i] = emptySlots[j]; emptySlots[j] = tmp;
+      }
+
+      for (let i = 0; i < heroes.length && i < emptySlots.length; i++) {
+        board[emptySlots[i].r][emptySlots[i].c] = heroes[i];
+      }
+
+      selected = null;
+      renderBoard();
+      showToast('¡Tablero mezclado! 🌀');
+      checkBoardState();
+    });
+
+    document.getElementById('btnMagnet').addEventListener('click', function() {
+      if (magnetCount <= 0 || isAnimating || gameOver) return;
+
+      let found = null;
+      for (let r = 0; r < ROWS && !found; r++) {
+        for (let c = 0; c < COLS && !found; c++) {
+          if (!board[r][c] || board[r][c].obstacle) continue;
+          if (c + 1 < COLS && canMerge(r, c, r, c + 1)) {
+            found = [{ r: r, c: c }, { r: r, c: c + 1 }];
+          } else if (r + 1 < ROWS && canMerge(r, c, r + 1, c)) {
+            found = [{ r: r, c: c }, { r: r + 1, c: c }];
+          }
+        }
+      }
+
+      if (!found) {
+        showToast('No hay héroes adyacentes para fusionar');
+        return;
+      }
+
+      magnetCount--;
+      updateUI();
+      merge(found[0].r, found[0].c, found[1].r, found[1].c);
+      showToast('¡Poder activado! ⚡');
+    });
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      coinsEl.textContent = coins;
+      livesEl.textContent = lives;
+      levelNumEl.textContent = level;
+      goalCurrentEl.textContent = goalCurrent;
+      goalTargetEl.textContent = goalTarget;
+      updateMovesBar();
+
+      document.getElementById('hammerCount').textContent = hammerCount;
+      document.getElementById('shuffleCount').textContent = shuffleCount;
+      document.getElementById('magnetCount').textContent = magnetCount;
+
+      document.getElementById('btnHammer').disabled = hammerCount <= 0;
+      document.getElementById('btnShuffle').disabled = shuffleCount <= 0;
+      document.getElementById('btnMagnet').disabled = magnetCount <= 0;
+    }
+
+    function showToast(msg, warning, hero) {
+      toastEl.textContent = msg;
+      toastEl.className = 'toast show' + (warning ? ' warning' : '') + (hero ? ' hero' : '');
+      setTimeout(function() { toastEl.classList.remove('show'); }, 1800);
+    }
+
+    function showWin() {
+      gameOver = true;
+      const hero = getHero(goalLevel);
+      const box = document.getElementById('winHeroBox');
+      box.style.background = hero.bg;
+      document.getElementById('winInitial').textContent = hero.initial;
+      document.getElementById('winName').textContent = hero.name;
+      document.getElementById('winScore').textContent = score;
+      document.getElementById('winCoins').textContent = 30 + level * 8;
+      document.getElementById('winModal').classList.add('active');
+      coins += 30 + level * 8;
+      updateUI();
+    }
+
+    function showLose() {
+      gameOver = true;
+      document.getElementById('loseModal').classList.add('active');
+    }
+
+    function nextLevel() {
+      level++;
+      if (level % 3 === 0) {
+        hammerCount = Math.min(hammerCount + 1, 4);
+        shuffleCount = Math.min(shuffleCount + 1, 3);
+        magnetCount = Math.min(magnetCount + 1, 3);
+      }
+      document.getElementById('winModal').classList.remove('active');
+      initBoard();
+      showToast('Misión ' + level);
+    }
+
+    function restartLevel() {
+      document.getElementById('winModal').classList.remove('active');
+      document.getElementById('loseModal').classList.remove('active');
+      lives = Math.max(0, lives - 1);
+      if (lives <= 0) {
+        lives = 5;
+        showToast('Vidas restauradas (demo)');
+      }
+      score = Math.floor(score * 0.65);
+      initBoard();
+    }
+
+    document.getElementById('btnStart').addEventListener('click', function() {
+      document.getElementById('startModal').classList.remove('active');
+      initBoard();
+    });
+
+    document.getElementById('btnNextLevel').addEventListener('click', nextLevel);
+    document.getElementById('btnReplay').addEventListener('click', restartLevel);
+    document.getElementById('btnLoseRestart').addEventListener('click', restartLevel);
+
+    document.getElementById('btnWatchAd').addEventListener('click', function() {
+      document.getElementById('loseModal').classList.remove('active');
+      gameOver = false;
+      lives++;
+      movesLeft += 8;
+      shuffleCount++;
+      updateUI();
+      showToast('¡+1 vida, +8 movimientos y 1 Mezclar! 🎬');
+
+      if (countEmpty() === 0) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (board[r][c] && !board[r][c].obstacle && board[r][c].level <= 2) {
+              board[r][c] = null;
+              renderBoard();
+              return;
+            }
+          }
+        }
+      }
+      renderBoard();
+    });
+
+    document.getElementById('btnRestart').addEventListener('click', function() {
+      if (confirm('¿Reiniciar la misión actual?')) restartLevel();
+    });
+
+    document.getElementById('btnHint').addEventListener('click', function() {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (!board[r][c] || board[r][c].obstacle) continue;
+          if (c + 1 < COLS && canMerge(r, c, r, c + 1)) {
+            selected = { r: r, c: c };
+            renderBoard();
+            showToast('¡Estos dos se pueden fusionar!');
+            return;
+          }
+          if (r + 1 < ROWS && canMerge(r, c, r + 1, c)) {
+            selected = { r: r, c: c };
+            renderBoard();
+            showToast('¡Estos dos se pueden fusionar!');
+            return;
+          }
+        }
+      }
+      showToast('No hay fusiones adyacentes. Mueve héroes o usa un boost.');
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
