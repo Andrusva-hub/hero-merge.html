@@ -992,22 +992,42 @@ const HEROES = [
       }, 320);
     }
 
-    function showTransformPopup(fromLvl, toLvl) {
-      const from = getHero(fromLvl);
-      const to = getHero(toLvl);
-
-      const fromIcon = document.getElementById('fromIcon');
-      fromIcon.style.background = from.bg;
-      fromIcon.innerHTML = from.initial + '<span>' + from.short + '</span>';
-
-      const toIcon = document.getElementById('toIcon');
-      toIcon.style.background = to.bg;
-      toIcon.innerHTML = to.initial + '<span>' + to.short + '</span>';
-
-      document.getElementById('transformName').textContent = '¡' + to.name + '!';
-      transformPopup.classList.add('show');
-      setTimeout(function() { transformPopup.classList.remove('show'); }, 950);
+function showTransformPopup(fromLvl, toLvl) {
+    const from = getHero(fromLvl);
+    const to = getHero(toLvl);
+    
+    const fromIcon = document.getElementById('fromIcon');
+    const toIcon = document.getElementById('toIcon');
+    
+    if (fromIcon && toIcon) {
+        fromIcon.style.background = from.bg;
+        toIcon.style.background = to.bg;
+        
+        // Centramos con flexbox para que los Chibis floten perfectos
+        fromIcon.style.display = 'flex';
+        fromIcon.style.alignItems = 'center';
+        fromIcon.style.justifyContent = 'center';
+        toIcon.style.display = 'flex';
+        toIcon.style.alignItems = 'center';
+        toIcon.style.justifyContent = 'center';
+        
+        // Colocamos las imágenes animadas limpias
+        fromIcon.innerHTML = `<img src="${from.img}" style="width: 75%; height: 75%; object-fit: contain;">`;
+        toIcon.innerHTML = `<img src="${to.img}" style="width: 75%; height: 75%; object-fit: contain;">`;
     }
+    
+    // Mantenemos tus selectores originales para el texto del anuncio
+    const transformNameEl = document.getElementById('transformName');
+    if (transformNameEl) transformNameEl.textContent = '¡' + to.name + '!';
+    
+    if (typeof transformPopup !== 'undefined') {
+        transformPopup.classList.add('show');
+        setTimeout(function() { 
+            transformPopup.classList.remove('show'); 
+        }, 950);
+    }
+}
+
 
     function useMove() {
       movesLeft = Math.max(0, movesLeft - 1);
