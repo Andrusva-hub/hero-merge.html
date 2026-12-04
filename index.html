@@ -1158,7 +1158,7 @@ const HEROES = [
       const hero = getHero(goalLevel);
       const box = document.getElementById('winHeroBox');
       box.style.background = hero.bg;
-          document.getElementById('winInitial').innerHTML = `<img src="${hero.img}" style="width: 85%; height: 85%; object-fit: contain; margin: auto; display: block;">`;
+      document.getElementById('winInitial').innerHTML = `<img src="${hero.img}" style="width: 85%; height: 85%; object-fit: contain; margin: auto; display: block;">`;
       document.getElementById('winName').textContent = hero.name;
       document.getElementById('winScore').textContent = score;
       document.getElementById('winCoins').textContent = 30 + level * 8;
