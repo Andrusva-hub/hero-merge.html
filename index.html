@@ -769,9 +769,10 @@
       const div = document.createElement('div');
       div.className = 'hero-icon';
       div.style.background = hero.bg;
-      div.innerHTML = '<div class="initial">' + hero.initial + '</div>' +
-                      '<div class="hero-name">' + hero.short + '</div>' +
-                      '<div class="lvl">' + level + '</div>';
+         div.innerHTML = '<img src="' + hero.img + '" style="width: 80%; height: 80%; object-fit: contain; margin: auto; display: block;">' +
+                    '<div class="hero-name">' + hero.short + '</div>' +
+                    '<div class="lvl">' + level + '</div>';
+
       return div;
     }
 
